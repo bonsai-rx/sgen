@@ -17,7 +17,7 @@ Bonsai has no syntax to declare object types directly, so a new record type has 
 
 ## Anonymous types
 
-The [`ExpressionTransform`](xref:Bonsai.Scripting.Expressions.ExpressionTransform) operator supports [Data Object Initializers](xref:Bonsai.Scripting.Expressions.ExpressionTransform#data-object-initializers), which combine several values into a new object:
+The [`ExpressionTransform`] operator supports [Data Object Initializers], which combine several values into a new object:
 
 :::workflow
 ![Person as DynamicClass](~/workflows/person-example-dynamic-class.bonsai)
@@ -103,3 +103,7 @@ JSON Schema gives Bonsai a way to declare types without a syntax of its own, by 
 :::
 
 Data objects can then serve as configuration files loaded into a workflow, or as data records saved with an experiment. JSON suits data records, written to a single file or one record per line as [JSON Lines](https://jsonlines.org/), while YAML suits configuration files written by hand.
+
+<!--Reference Style Links -->
+[`ExpressionTransform`]: xref:Bonsai.Scripting.Expressions.ExpressionTransform
+[Data Object Initializers]: xref:Bonsai.Scripting.Expressions.ExpressionTransform#data-object-initializers

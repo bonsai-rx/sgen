@@ -80,7 +80,7 @@ Each module is specified by its fully qualified name, and a package exports all 
 dotnet bonsai.sgen "schemas/PersonAndDiscriminatedPets.json" -o Extensions --serializer json
 ```
 
-Run `bonsai-sgen export --help` or `bonsai-sgen generate --help` for the arguments of each command. From Python, the [`export_schema`](xref:bonsai.sgen.export_schema) and [`write_schema`](xref:bonsai.sgen.write_schema) functions produce the same schemas.
+Run `bonsai-sgen export --help` or `bonsai-sgen generate --help` for the arguments of each command. From Python, the [`export_schema`] and [`write_schema`] functions produce the same schemas.
 
 > [!TIP]
 > Pydantic does not export a `default_factory`, so the field has no default in generated code. To initialize a model or collection field, use an instance of its type as the default.
@@ -169,7 +169,7 @@ The option affects only the type name check. A type that generated code cannot r
 
 The same model classes create and manipulate objects directly in Python, write them to a JSON file, and read a JSON file back into objects.
 
-Schema models follow a camelCase convention for keys. The key of each field, in data and in the exported schema, is the camelCase form of its Python name, such as `canMeow` for `can_meow`. Schema models accept both forms of a key when reading data, so a file can use either the camelCase keys or the Python names. A local type such as a plain Pydantic model or dataclass follows the convention by applying [`CAMEL_CASE_CONFIG`](xref:bonsai.sgen.CAMEL_CASE_CONFIG). Generated code reads and writes each property under a single key, so exporting a field whose validation and serialization aliases differ raises an error.
+Schema models follow a camelCase convention for keys. The key of each field, in data and in the exported schema, is the camelCase form of its Python name, such as `canMeow` for `can_meow`. Schema models accept both forms of a key when reading data, so a file can use either the camelCase keys or the Python names. A local type such as a plain Pydantic model or dataclass follows the convention by applying [`CAMEL_CASE_CONFIG`]. Generated code reads and writes each property under a single key, so exporting a field whose validation and serialization aliases differ raises an error.
 
 ### Serialize to JSON
 
@@ -190,3 +190,8 @@ from person_and_discriminated_pets import PersonAndPet
 json = Path("data.json").read_text()
 data = PersonAndPet.model_validate_json(json)
 ```
+
+<!--Reference Style Links -->
+[`export_schema`]: xref:bonsai.sgen.export_schema
+[`write_schema`]: xref:bonsai.sgen.write_schema
+[`CAMEL_CASE_CONFIG`]: xref:bonsai.sgen.CAMEL_CASE_CONFIG

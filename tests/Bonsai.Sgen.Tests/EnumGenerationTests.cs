@@ -32,8 +32,7 @@ namespace Bonsai.Sgen.Tests
         public void GenerateIntegerEnum_SerializerAnnotationsUseIntegerValues()
         {
             var schema = JsonSchema.FromType<Foo>(new JsonSchemaGeneratorSettings { GenerateEnumMappingDescription = true });
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("/// 0 = A"));
             Assert.IsTrue(code.Contains("EnumMemberAttribute(Value=\"0\")"));
             Assert.IsFalse(code.Contains("YamlMemberAttribute(Alias=\"0\")"));
@@ -61,8 +60,7 @@ namespace Bonsai.Sgen.Tests
     }
   }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -70,8 +68,7 @@ namespace Bonsai.Sgen.Tests
         public void GenerateStringEnum_SerializerAnnotationsUseStringValues()
         {
             var schema = JsonSchema.FromType<Foo>();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("EnumMemberAttribute(Value=\"A\")"));
             Assert.IsFalse(code.Contains("YamlMemberAttribute(Alias=\"A\")"));
         }
@@ -80,8 +77,7 @@ namespace Bonsai.Sgen.Tests
         public void GenerateEnumWithYamlSerializer_SerializerAnnotationsUseEnumMemberValues()
         {
             var schema = JsonSchema.FromType<Foo>();
-            var generator = TestHelper.CreateGenerator(schema, SerializerLibraries.YamlDotNet);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, SerializerLibraries.YamlDotNet);
             Assert.IsTrue(code.Contains("EnumMemberAttribute(Value=\"A\")"), "Enum members must declare their serialized value.");
             Assert.IsFalse(code.Contains("YamlMemberAttribute(Alias=\"A\")"), "Enum members must not declare YAML aliases.");
             CompilerTestHelper.CompileFromSource(code);
@@ -91,13 +87,12 @@ namespace Bonsai.Sgen.Tests
         public void GenerateStringEnum_OmitXmlIgnoreAttributeInEnumProperties()
         {
             var schema = JsonSchema.FromType<Foo>();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsFalse(code.Contains(nameof(XmlIgnoreAttribute)), $"Enum properties must omit {nameof(XmlIgnoreAttribute)}.");
         }
 
         [TestMethod]
-        public async Task GenerateStringEnum_StringEnumTypeDefinitionWithStringEnumConverter()
+        public async Task GenerateStringEnum_StringEnumTypeDefinitionWithStringEnumAttribute()
         {
             var schema = await SchemaTestHelper.FromJsonAsync(@"
 {
@@ -122,9 +117,8 @@ namespace Bonsai.Sgen.Tests
     }
   }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
-            Assert.IsTrue(code.Contains("StringEnumConverter"));
+            var code = TestHelper.GenerateFile(schema);
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.StringEnumAttribute()]"));
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -165,8 +159,7 @@ namespace Bonsai.Sgen.Tests
 }
 ");
 
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: "FooContainer");
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, codeNamespace: "FooContainer");
             Assert.IsTrue(code.Contains("EventName.None"));
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -184,13 +177,12 @@ namespace Bonsai.Sgen.Tests
         }
 
         [TestMethod]
-        public void GenerateWithExternalStringEnumProperty_UseStringEnumConverter()
+        public void GenerateWithExternalStringEnumProperty_UseStringEnumAttribute()
         {
             var schema = CreateExternalEnumSchema();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsFalse(code.Contains("enum Bar"), "External enumeration must not be generated.");
-            Assert.IsTrue(code.Contains("StringEnumConverter"), "Property typed as an external string enumeration must declare the converter.");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.StringEnumAttribute()]"), "Property typed as an external string enumeration must be marked as a string enumeration.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -200,8 +192,7 @@ namespace Bonsai.Sgen.Tests
         public async Task GenerateWithExternalStringEnumProperty_RoundTripNames(SerializerLibraries serializerLibraries, string format, string text)
         {
             var schema = CreateExternalEnumSchema();
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var assembly = CompilerTestHelper.CompileToAssembly(generator.GenerateFile());
+            var assembly = CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema, serializerLibraries));
             var containerType = SerializerTestHelper.GetGeneratedType(assembly, nameof(Foo));
             var container = await SerializerTestHelper.Deserialize(assembly, $"DeserializeFrom{format}", containerType, text);
             Assert.AreEqual(Bar.B, await WorkflowTestHelper.Select(container, nameof(Foo.Bar)));

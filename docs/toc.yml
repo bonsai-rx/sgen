@@ -1,4 +1,6 @@
 - name: Documentation
   href: articles/
+- name: .NET API
+  href: ../artifacts/docs/api/
 - name: Python API
   href: ../artifacts/docs/python/

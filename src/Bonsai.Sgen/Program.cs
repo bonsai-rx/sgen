@@ -1,5 +1,6 @@
 ﻿using System.CommandLine;
 using System.Text;
+using Bonsai.Sgen.CodeGeneration;
 
 namespace Bonsai.Sgen
 {
@@ -67,27 +68,14 @@ namespace Bonsai.Sgen
             });
             rootCommand.SetAction(async (parseResult, cancellationToken) =>
             {
-                var referenceResolverFactory = JsonSchemaExtensions.CreateJsonReferenceResolverFactory();
-                var schemaDocument = await schemaPathArgument.LoadSchemaAsync(parseResult, referenceResolverFactory, cancellationToken);
-                var generatorNamespace = parseResult.GetValue(generatorNamespaceOption) ?? schemaDocument.Name;
-                var schema = schemaDocument.Schema;
-
-                var settings = new CSharpCodeDomGeneratorSettings();
-                var nameGenerator = (CSharpTypeNameGenerator)settings.TypeNameGenerator;
-                settings.SerializerLibraries = (SerializerLibraries)parseResult.GetValue(serializerLibrariesOption);
-                settings.Namespace = nameGenerator.GenerateNamespace(schema, generatorNamespace);
-                schema = schema.WithCompatibleDefinitions(nameGenerator)
-                               .WithResolvedAnyOfNullableProperty()
-                               .WithResolvedDiscriminatorInheritance(settings);
-                var generator = new CSharpCodeDomGenerator(schema, settings);
-
-                var generatorTypeName = parseResult.GetValue(generatorTypeNameOption);
-                if (string.IsNullOrEmpty(generatorTypeName) && schema.HasTypeNameTitle)
-                {
-                    generatorTypeName = schema.Title;
-                }
-
-                var code = generator.GenerateFile(generatorTypeName);
+                var schemaDocument = await schemaPathArgument.LoadSchemaAsync(parseResult, cancellationToken);
+                var generatorNamespace = CSharpCodeGenerator.GenerateNamespace(
+                    parseResult.GetValue(generatorNamespaceOption) ?? schemaDocument.Name);
+                var code = CSharpCodeGenerator.GenerateFile(
+                    schemaDocument.Schema,
+                    generatorNamespace,
+                    (SerializerLibraries)parseResult.GetValue(serializerLibrariesOption),
+                    parseResult.GetValue(generatorTypeNameOption));
 
                 if (parseResult.GetValue(standardOutputOption))
                 {
@@ -98,7 +86,7 @@ namespace Bonsai.Sgen
 
                 var outputFilePath = parseResult.GetValue(nameOption);
                 if (string.IsNullOrEmpty(outputFilePath))
-                    outputFilePath = $"{settings.Namespace}.Generated.cs";
+                    outputFilePath = $"{generatorNamespace}.Generated.cs";
 
                 var outputPath = parseResult.GetValue(outputPathOption);
                 if (!string.IsNullOrEmpty(outputPath))

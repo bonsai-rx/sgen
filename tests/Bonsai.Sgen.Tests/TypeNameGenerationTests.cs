@@ -25,8 +25,7 @@ namespace Bonsai.Sgen.Tests
   ""title"": ""Container"",
   ""properties"": { ""local"": { ""$ref"": ""#/$defs/SomeOtherKey"" } }
 }");
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: SchemaNamespace);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, SchemaNamespace);
             Assert.IsTrue(code.Contains("public partial class Dog"), "Missing annotated type definition.");
             Assert.IsTrue(code.Contains("public Dog Local"), "Property must reference annotated type.");
             Assert.IsFalse(code.Contains("SomeOtherKey"), "Definition key must not be used as type name.");
@@ -61,8 +60,7 @@ namespace Bonsai.Sgen.Tests
     ""local"": { ""$ref"": ""#/$defs/derived__Dog"" }
   }
 }");
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: SchemaNamespace);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, SchemaNamespace);
             Assert.IsTrue(code.Contains("public partial class Dog"), "Missing annotated type definition.");
             Assert.IsTrue(code.Contains("public TestHelper.Base.Dog External"), "Property must reference external type.");
             Assert.IsTrue(code.Contains("public Dog Local"), "Property must reference annotated type.");
@@ -102,8 +100,7 @@ namespace Bonsai.Sgen.Tests
     ""annotated"": { ""$ref"": ""#/$defs/Other"" }
   }
 }");
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: SchemaNamespace);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, SchemaNamespace);
             Assert.IsTrue(code.Contains("public Dog Annotated"), "Annotated type must keep its annotated name.");
             Assert.IsTrue(code.Contains("public Dog2 Plain"), "Type without annotation must be renamed.");
             CompilerTestHelper.CompileFromSource(code);
@@ -123,8 +120,7 @@ namespace Bonsai.Sgen.Tests
             var schema = SchemaTestHelper.CreateContainerSchema(derivedSchemas);
             schema.Properties.Add("Pet", discriminator);
 
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: SchemaNamespace);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, SchemaNamespace);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types must inherit from annotated base type.");
             Assert.IsTrue(code.Contains("public Animal Pet"), "Property must reference annotated base type.");
             CompilerTestHelper.CompileFromSource(code);
@@ -167,8 +163,7 @@ namespace Bonsai.Sgen.Tests
     ""stray"": { ""$ref"": ""#/$defs/derived__Animal"" }
   }
 }");
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: SchemaNamespace);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, SchemaNamespace);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types must inherit from annotated base type.");
             Assert.IsTrue(code.Contains("public Animal Pet"), "First property must reference annotated base type.");
             Assert.IsTrue(code.Contains("public Animal Stray"), "Second property must reference annotated base type.");
@@ -200,8 +195,7 @@ namespace Bonsai.Sgen.Tests
     ""second"": { ""$ref"": ""#/$defs/second__Dog"" }
   }
 }");
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: SchemaNamespace);
-            var exception = Assert.ThrowsException<InvalidOperationException>(() => generator.GenerateFile());
+            var exception = Assert.ThrowsException<InvalidOperationException>(() => TestHelper.GenerateFile(schema, SchemaNamespace));
             StringAssert.Contains(exception.Message, "first__Dog");
             StringAssert.Contains(exception.Message, "second__Dog");
         }

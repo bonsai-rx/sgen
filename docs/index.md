@@ -18,13 +18,13 @@ dotnet tool install --local Bonsai.Sgen
 
 [!INCLUDE [](articles/example-person.md)]
 
-The generated code depends on the library of the chosen serializer, so the `Extensions.csproj` file needs the matching package reference:
+The generated code depends on the runtime package of the chosen serializer, so the `Extensions.csproj` file needs the matching package reference, with the same version as `Bonsai.Sgen`:
 
 ```xml
-<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+<PackageReference Include="Bonsai.Sgen.Runtime.Json" Version="0.12.0" />
 ```
 
-`Newtonsoft.Json` also has to be installed in the Bonsai environment from the package manager. The [Package references](articles/basic-usage.md#package-references) section describes the requirements of the YAML serializer.
+`Bonsai.Sgen.Runtime.Json` also has to be installed in the Bonsai environment from the package manager. The [Package references](articles/basic-usage.md#package-references) section describes the requirements of the YAML serializer.
 
 ## Saving and loading
 

@@ -24,17 +24,17 @@
     dotnet bonsai.sgen schema.json -o Extensions --serializer json
     ```
 
-3. Add the package reference for the chosen serializer to the `Extensions.csproj` file:
+3. Install the runtime package for the chosen serializer, `Bonsai.Sgen.Runtime.Yaml` or `Bonsai.Sgen.Runtime.Json`, from the Bonsai package manager.
+
+4. Add a reference to the same package to the `Extensions.csproj` file, with the same version as `Bonsai.Sgen`:
 
     ```xml
-    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="Bonsai.Sgen.Runtime.Yaml" Version="0.12.0" />
     ```
 
     ```xml
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Bonsai.Sgen.Runtime.Json" Version="0.12.0" />
     ```
-
-4. When using the JSON serializer, also install `Newtonsoft.Json` in the Bonsai environment.
 
 Schemas can also be exported from Python models through the [bonsai-sgen](https://pypi.org/project/bonsai-sgen/) package, which provides Pydantic base classes following the conventions of `Bonsai.Sgen`.
 

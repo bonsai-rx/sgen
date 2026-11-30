@@ -1,4 +1,5 @@
-﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+﻿using System.Reactive.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
 using NJsonSchema;
 using System.Xml.Serialization;
 
@@ -28,24 +29,20 @@ namespace Bonsai.Sgen.Tests
   ""required"": [""nap""]
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             var property = GetAttributes(code, "public System.TimeSpan Nap");
             var proxy = GetAttributes(code, "public string NapXml");
             var nullableProperty = GetAttributes(code, "public System.TimeSpan? Walk");
             var nullableProxy = GetAttributes(code, "public string WalkXml");
-            Assert.IsTrue(property.Contains("JsonIgnoreAttribute"), "Duration must not be written as TimeSpan in JSON.");
-            Assert.IsTrue(property.Contains("YamlIgnoreAttribute"), "Duration must not be written as TimeSpan in YAML.");
-            Assert.IsTrue(proxy.Contains("JsonPropertyAttribute(\"nap\""), "Duration proxy must be written in JSON.");
-            Assert.IsTrue(proxy.Contains("YamlMemberAttribute(Alias=\"nap\")"), "Duration proxy must be written in YAML.");
-            Assert.IsTrue(nullableProperty.Contains("JsonIgnoreAttribute"), "Nullable duration must not be written as TimeSpan in JSON.");
-            Assert.IsTrue(nullableProxy.Contains("JsonPropertyAttribute(\"walk\")"), "Nullable duration proxy must be written in JSON.");
-            Assert.IsTrue(nullableProxy.Contains("YamlMemberAttribute(Alias=\"walk\")"), "Nullable duration proxy must be written in YAML.");
+            Assert.IsFalse(property.Contains("DataMemberAttribute"), "Duration must not be written as TimeSpan.");
+            Assert.IsTrue(proxy.Contains("DataMemberAttribute(Name=\"nap\", IsRequired=true)"), "Duration proxy must be written.");
+            Assert.IsFalse(nullableProperty.Contains("DataMemberAttribute"), "Nullable duration must not be written as TimeSpan.");
+            Assert.IsTrue(nullableProxy.Contains("DataMemberAttribute(Name=\"walk\")"), "Nullable duration proxy must be written.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
         [TestMethod]
-        public async Task GenerateDateTimeProperties_SerializeStringProxyInYaml()
+        public async Task GenerateDateTimeProperties_SerializeDateTimeOffset()
         {
             var schema = await SchemaTestHelper.FromJsonAsync(@"
 {
@@ -58,18 +55,15 @@ namespace Bonsai.Sgen.Tests
   ""required"": [""born""]
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             var property = GetAttributes(code, "public System.DateTimeOffset Born");
             var proxy = GetAttributes(code, "public string BornXml");
             var nullableProperty = GetAttributes(code, "public System.DateTimeOffset? Adopted");
             var nullableProxy = GetAttributes(code, "public string AdoptedXml");
-            Assert.IsTrue(property.Contains("JsonPropertyAttribute(\"born\""), "Date-time must be written as DateTimeOffset in JSON.");
-            Assert.IsTrue(property.Contains("YamlIgnoreAttribute"), "Date-time must not be written as DateTimeOffset in YAML.");
-            Assert.IsTrue(proxy.Contains("JsonIgnoreAttribute"), "Date-time proxy must not be written in JSON.");
-            Assert.IsTrue(proxy.Contains("YamlMemberAttribute(Alias=\"born\")"), "Date-time proxy must be written in YAML.");
-            Assert.IsTrue(nullableProperty.Contains("JsonPropertyAttribute(\"adopted\")"), "Nullable date-time must be written as DateTimeOffset in JSON.");
-            Assert.IsTrue(nullableProxy.Contains("YamlMemberAttribute(Alias=\"adopted\")"), "Nullable date-time proxy must be written in YAML.");
+            Assert.IsTrue(property.Contains("DataMemberAttribute(Name=\"born\", IsRequired=true)"), "Date-time must be written as DateTimeOffset.");
+            Assert.IsFalse(proxy.Contains("DataMemberAttribute"), "Date-time proxy must not be written.");
+            Assert.IsTrue(nullableProperty.Contains("DataMemberAttribute(Name=\"adopted\")"), "Nullable date-time must be written as DateTimeOffset.");
+            Assert.IsFalse(nullableProxy.Contains("DataMemberAttribute"), "Nullable date-time proxy must not be written.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -96,9 +90,8 @@ namespace Bonsai.Sgen.Tests
     ""required"": [""name""]
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
-            Assert.IsTrue(code.Contains("Required=Newtonsoft.Json.Required.AllowNull"), "Missing property annotation.");
+            var code = TestHelper.GenerateFile(schema);
+            Assert.IsTrue(code.Contains("DataMemberAttribute(Name=\"name\", IsRequired=true)"), "Missing property annotation.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -127,8 +120,7 @@ namespace Bonsai.Sgen.Tests
     ""required"": [""value""]
 }}
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains($"public {type} Value"), "Missing or invalid property definition.");
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -149,8 +141,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_name = \"default_name\""), "Missing field initializer.");
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -171,8 +162,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_items = new System.Collections.Generic.List<string>();"), "Missing field initializer.");
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -194,8 +184,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("System.Collections.Generic.HashSet<string>"), "Expected HashSet<string> for uniqueItems array.");
             Assert.IsTrue(code.Contains("_tags = new System.Collections.Generic.HashSet<string>();"), "Missing HashSet initializer.");
             CompilerTestHelper.CompileFromSource(code);
@@ -218,8 +207,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("System.Collections.Generic.List<string>"), "Expected List<string> when uniqueItems is false.");
             Assert.IsFalse(code.Contains("HashSet"), "Should not generate HashSet when uniqueItems is false.");
             CompilerTestHelper.CompileFromSource(code);
@@ -251,8 +239,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("System.Collections.Generic.HashSet<Tag>"), "Expected HashSet<Tag> for uniqueItems array of objects.");
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -316,8 +303,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_barWithDefault.Label = \"foo_default\""));
             Assert.IsTrue(code.Contains("_fooWithDefault.BarWithDefault.Value = 2"));
             Assert.IsTrue(code.Contains("_fooWithDefault.BarWithDefault.Label = \"top_default\""));
@@ -341,12 +327,8 @@ namespace Bonsai.Sgen.Tests
   }}
 }}
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_collar.Size = 2"), "Missing nested field initializer.");
-            Assert.IsTrue(
-                code.Contains("ObjectCreationHandling=Newtonsoft.Json.ObjectCreationHandling.Replace"),
-                "Object defaults must be replaced when deserializing.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -369,8 +351,7 @@ namespace Bonsai.Sgen.Tests
   }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_collar.Size = null"), "Missing null field initializer.");
             Assert.IsTrue(code.Contains("_collar.Weight = 2.5D"), "Missing nullable number initializer.");
             Assert.IsTrue(code.Contains("_collar.Color = \"red\""), "Missing nullable string initializer.");
@@ -400,8 +381,7 @@ namespace Bonsai.Sgen.Tests
   }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_sizes.Add(2)"), "Missing list item initializer.");
             Assert.IsTrue(code.Contains("_moods.Add(Mood.VerySad)"), "Missing enumeration item initializer.");
             Assert.IsTrue(code.Contains("_names.Add(\"rex\")"), "Missing set item initializer.");
@@ -409,8 +389,6 @@ namespace Bonsai.Sgen.Tests
             Assert.IsTrue(code.Contains("_collars[0].Size = 2"), "Missing model item initializer.");
             Assert.IsTrue(code.Contains("_collars[0].Tags.Add(\"red\")"), "Missing nested list item initializer.");
             Assert.IsTrue(code.Contains("_grid[0].Add(3)"), "Missing nested list item initializer.");
-            Assert.IsTrue(code.Contains("JsonPropertyAttribute(\"sizes\", ObjectCreationHandling=Newtonsoft.Json.ObjectCreationHandling.Replace)"),
-                "Missing replace handling for a collection default.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -426,8 +404,7 @@ namespace Bonsai.Sgen.Tests
   }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("_name = \"Rex\""), "Missing field initializer.");
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -473,8 +450,7 @@ namespace Bonsai.Sgen.Tests
     ""type"": ""object""
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("System.Collections.Generic.Dictionary<KeyEnum, Element>"));
             Assert.IsTrue(code.Contains("new System.Collections.Generic.Dictionary<KeyEnum, Element>"));
             CompilerTestHelper.CompileFromSource(code);
@@ -519,8 +495,7 @@ namespace Bonsai.Sgen.Tests
     ""title"": ""Container"",
     ""type"": ""object""
 }");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("private int? _value"));
             Assert.IsTrue(code.Contains("_value = 5"), "Default value is not being assigned correctly.");
             Assert.IsFalse(
@@ -546,8 +521,7 @@ namespace Bonsai.Sgen.Tests
                 schema.Properties.Add(definition.Key, new JsonSchemaProperty { Reference = definition.Value });
             }
 
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("public string Nickname"), "Nullable string definition must be inlined.");
             Assert.IsTrue(code.Contains("public int? Age"), "Nullable integer definition must be inlined.");
             Assert.IsTrue(code.Contains("public string Title"), "Nullable reference to a scalar must be inlined.");
@@ -581,8 +555,7 @@ namespace Bonsai.Sgen.Tests
     ""title"": ""Dog"",
     ""type"": ""object""
 }");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("public System.Collections.Generic.List<string> Names"), "Named array definition must be inlined.");
             Assert.IsTrue(code.Contains("public System.Collections.Generic.Dictionary<string, int> Ages"), "Named dictionary definition must be inlined.");
             Assert.IsTrue(code.Contains("public System.Collections.Generic.List<string> Nicknames"), "Nullable array definition must be inlined.");
@@ -634,8 +607,7 @@ namespace Bonsai.Sgen.Tests
     ""title"": ""Container"",
     ""type"": ""object""
 }");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("private int? _value"));
             Assert.IsTrue(code.Contains("_value = 5"), "Default value is not being assigned correctly.");
             Assert.IsFalse(
@@ -660,12 +632,38 @@ namespace Bonsai.Sgen.Tests
     ""title"": ""Collar"",
     ""type"": ""object""
 }");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("private object _size"), "Scalar union must resolve to object.");
             Assert.IsTrue(code.Contains("private object _label"), "Nullable scalar union must resolve to object.");
             Assert.IsFalse(code.Contains("class Size") || code.Contains("class Label"), "Scalar unions must not generate a class.");
             CompilerTestHelper.CompileFromSource(code);
+        }
+
+        [TestMethod]
+        [DataRow(SerializerLibraries.NewtonsoftJson, "Json", @"{""name"":""Rex"",""age"":3,""breed"":""collie""}")]
+        [DataRow(SerializerLibraries.YamlDotNet, "Yaml", "name: Rex\nage: 3\nbreed: collie\n")]
+        public async Task GenerateDerivedType_SerializeInheritedPropertiesFirst(SerializerLibraries serializerLibraries, string format, string text)
+        {
+            var schema = await SchemaTestHelper.FromJsonAsync(@"
+{
+  ""$defs"": {
+    ""Animal"": {
+      ""properties"": { ""name"": { ""type"": ""string"" }, ""age"": { ""type"": ""integer"" } },
+      ""title"": ""Animal"",
+      ""type"": ""object""
+    }
+  },
+  ""allOf"": [{ ""$ref"": ""#/$defs/Animal"" }],
+  ""properties"": { ""breed"": { ""type"": ""string"" } },
+  ""title"": ""Dog"",
+  ""type"": ""object""
+}
+");
+            var assembly = CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema, serializerLibraries));
+            var dogType = SerializerTestHelper.GetGeneratedType(assembly, "Dog");
+            var dog = await SerializerTestHelper.Deserialize(assembly, $"DeserializeFrom{format}", dogType, text);
+            var output = await SerializerTestHelper.Serialize(assembly, $"SerializeTo{format}", dogType, dog);
+            Assert.AreEqual(text, output.Replace("\r\n", "\n"));
         }
     }
 }

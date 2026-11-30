@@ -6,8 +6,9 @@
 
   <ItemGroup>
     <PackageReference Include="Bonsai.Core" Version="2.9.0" />
-    <PackageReference Include="YamlDotNet" Version="16.3.0" />
-    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Bonsai.Sgen.Runtime" />
+    <PackageReference Include="Bonsai.Sgen.Runtime.Json" />
+    <PackageReference Include="Bonsai.Sgen.Runtime.Yaml" />
   </ItemGroup>
 
 </Project>

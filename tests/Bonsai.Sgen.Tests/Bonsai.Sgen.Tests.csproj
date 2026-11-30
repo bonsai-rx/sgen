@@ -18,7 +18,13 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Bonsai.Sgen\Bonsai.Sgen.csproj" />
+    <ProjectReference Include="..\..\src\Bonsai.Sgen.CodeGeneration\Bonsai.Sgen.CodeGeneration.csproj" />
+    <ProjectReference Include="..\..\src\Bonsai.Sgen.Runtime.Json\Bonsai.Sgen.Runtime.Json.csproj" />
+    <ProjectReference Include="..\..\src\Bonsai.Sgen.Runtime.Yaml\Bonsai.Sgen.Runtime.Yaml.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Bonsai.Sgen.CodeGeneration" />
   </ItemGroup>
 
 </Project>

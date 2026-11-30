@@ -2,6 +2,7 @@
 using System.Globalization;
 using System.Linq.Expressions;
 using System.Reactive.Linq;
+using System.Xml;
 using Bonsai.Expressions;
 
 namespace Bonsai.Sgen.Tests
@@ -26,6 +27,12 @@ namespace Bonsai.Sgen.Tests
             property.SetValue(builder, property.Converter.ConvertFrom(context, CultureInfo.InvariantCulture, typeName));
         }
 
+        public static Type GetTypeMapping(ExpressionBuilder builder)
+        {
+            var mapping = TypeDescriptor.GetProperties(builder)["Type"]!.GetValue(builder)!;
+            return mapping.GetType().GetGenericArguments()[0];
+        }
+
         public static IObservable<object> Select(object value, string selector)
         {
             var source = Return(value.GetType(), Expression.Constant(value));
@@ -43,6 +50,27 @@ namespace Bonsai.Sgen.Tests
                 node = successor;
             }
             return workflow.BuildObservable<TResult>();
+        }
+
+        public static string SaveWorkflow(params ExpressionBuilder[] builders)
+        {
+            var workflowBuilder = new WorkflowBuilder();
+            foreach (var builder in builders)
+            {
+                workflowBuilder.Workflow.Add(builder);
+            }
+
+            using var writer = new StringWriter();
+            WorkflowBuilder.Serializer.Serialize(writer, workflowBuilder);
+            return writer.ToString();
+        }
+
+        public static ExpressionBuilder[] LoadWorkflow(string xml)
+        {
+            using var reader = XmlReader.Create(new StringReader(xml));
+            reader.MoveToContent();
+            var workflowBuilder = (WorkflowBuilder)WorkflowBuilder.Serializer.Deserialize(reader)!;
+            return workflowBuilder.Workflow.Select(node => node.Value).ToArray();
         }
 
         class SourceExpressionBuilder(Expression expression) : ZeroArgumentExpressionBuilder

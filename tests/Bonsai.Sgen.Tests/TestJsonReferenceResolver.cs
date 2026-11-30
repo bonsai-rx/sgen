@@ -9,12 +9,12 @@ namespace Bonsai.Sgen.Tests
         readonly IJsonReference _jsonReference;
         readonly IDictionary<string, JsonSchema> _definitions;
 
-        public TestJsonReferenceResolver(JsonSchemaAppender schemaAppender, JsonSchema schema, string ns)
+        public TestJsonReferenceResolver(JsonSchemaAppender schemaAppender, JsonSchema schema, string codeNamespace)
             : base(schemaAppender)
         {
             _jsonReference = schema;
             _definitions = schema.Definitions;
-            new ReferenceSchemaVisitor(ns).Visit(_jsonReference);
+            new ReferenceSchemaVisitor(codeNamespace).Visit(_jsonReference);
         }
 
         private IJsonReference ResolveLocalReference(string path)
@@ -38,9 +38,9 @@ namespace Bonsai.Sgen.Tests
         {
             readonly string _namespace;
 
-            public ReferenceSchemaVisitor(string ns)
+            public ReferenceSchemaVisitor(string codeNamespace)
             {
-                _namespace = ns;
+                _namespace = codeNamespace;
             }
 
             protected override JsonSchema VisitSchema(JsonSchema schema, string path, string typeNameHint)

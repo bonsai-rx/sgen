@@ -50,8 +50,7 @@ namespace Bonsai.Sgen.Tests
         public async Task GenerateFromSnakeAndHyphenCase_GeneratePascalCaseNames()
         {
             var schema = await CreateTestSchema();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("public ThingContainer BaseType"), "Incorrect casing for property type or name.");
             Assert.IsTrue(code.Contains("ThisIsAStringA = 0"), "Incorrect casing for enum name.");
             Assert.IsTrue(code.Contains("SnakeCaseWith3Numbers = 2"), "Incorrect casing for enum name.");
@@ -83,8 +82,7 @@ namespace Bonsai.Sgen.Tests
     }
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("public string Paw2d"), "Letter after digit must keep its case.");
             Assert.IsTrue(code.Contains("public string Claw2d"), "Letter after digit must keep its case without separator.");
             Assert.IsTrue(code.Contains("public string DigitalIO"), "Capitals of camelCase name must be kept.");

@@ -12,6 +12,11 @@
     <PackageReference Include="YamlDotNet" Version="16.3.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Bonsai.Sgen.Runtime.Json\Bonsai.Sgen.Runtime.Json.csproj" />
+    <ProjectReference Include="..\..\src\Bonsai.Sgen.Runtime.Yaml\Bonsai.Sgen.Runtime.Yaml.csproj" />
+  </ItemGroup>
+
   <ItemGroup Condition="'$(GeneratedCodeDirectory)' != ''">
     <Compile Include="$(GeneratedCodeDirectory)/*.cs" />
   </ItemGroup>
