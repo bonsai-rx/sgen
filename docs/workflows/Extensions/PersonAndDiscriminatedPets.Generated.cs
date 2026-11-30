@@ -9,7 +9,8 @@ namespace PersonAndDiscriminatedPets
 {
     #pragma warning disable // Disable all warnings
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Source)]
     [Bonsai.CombinatorAttribute(MethodName="Generate")]
     public partial class Cat : Pet
@@ -28,7 +29,7 @@ namespace PersonAndDiscriminatedPets
             _canMeow = other._canMeow;
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="canMeow")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="canMeow")]
         public bool CanMeow
         {
             get
@@ -63,7 +64,8 @@ namespace PersonAndDiscriminatedPets
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Source)]
     [Bonsai.CombinatorAttribute(MethodName="Generate")]
     public partial class Dog : Pet
@@ -82,7 +84,7 @@ namespace PersonAndDiscriminatedPets
             _canBark = other._canBark;
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="canBark")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="canBark")]
         public bool? CanBark
         {
             get
@@ -117,7 +119,8 @@ namespace PersonAndDiscriminatedPets
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Source)]
     [Bonsai.CombinatorAttribute(MethodName="Generate")]
     public partial class PersonAndPet
@@ -137,7 +140,7 @@ namespace PersonAndDiscriminatedPets
             _pet = other._pet;
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="owner")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="owner", IsRequired=true)]
         public string Owner
         {
             get
@@ -151,7 +154,7 @@ namespace PersonAndDiscriminatedPets
         }
     
         [System.Xml.Serialization.XmlIgnoreAttribute()]
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="pet")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="pet")]
         public Pet Pet
         {
             get
@@ -196,10 +199,11 @@ namespace PersonAndDiscriminatedPets
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    [YamlDiscriminator("petType")]
-    [JsonInheritanceAttribute("cat", typeof(Cat))]
-    [JsonInheritanceAttribute("dog", typeof(Dog))]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
+    [Bonsai.Sgen.Runtime.DiscriminatedUnionAttribute("petType")]
+    [Bonsai.Sgen.Runtime.UnionMemberAttribute("cat", typeof(Cat))]
+    [Bonsai.Sgen.Runtime.UnionMemberAttribute("dog", typeof(Dog))]
     public abstract partial class Pet : PetBase
     {
     
@@ -219,7 +223,8 @@ namespace PersonAndDiscriminatedPets
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     public abstract partial class PetBase
     {
     
@@ -234,7 +239,7 @@ namespace PersonAndDiscriminatedPets
             _age = other._age;
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="age")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="age")]
         public int? Age
         {
             get
@@ -268,22 +273,7 @@ namespace PersonAndDiscriminatedPets
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "10.9.0.0 (Newtonsoft.Json v13.0.0.0)")]
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Interface, AllowMultiple = true)]
-    internal class JsonInheritanceAttribute : System.Attribute
-    {
-        public JsonInheritanceAttribute(string key, System.Type type)
-        {
-            Key = key;
-            Type = type;
-        }
-
-        public string Key { get; private set; }
-
-        public System.Type Type { get; private set; }
-    }
-
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
     [System.ComponentModel.DefaultPropertyAttribute("Type")]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Combinator)]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<Cat>))]
@@ -353,174 +343,13 @@ namespace PersonAndDiscriminatedPets
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    [System.AttributeUsageAttribute((System.AttributeTargets.Class | System.AttributeTargets.Interface))]
-    public class YamlDiscriminatorAttribute : System.Attribute
-    {
-    
-        public YamlDiscriminatorAttribute(string discriminator)
-        {
-            Discriminator = discriminator;
-        }
-
-        public string Discriminator { get; private set; }
-
-    }
-
-
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    public class YamlDiscriminatorTypeInspector : YamlDotNet.Serialization.TypeInspectors.ReflectionTypeInspector
-    {
-    
-        readonly YamlDotNet.Serialization.ITypeInspector innerTypeDescriptor;
-        readonly bool ignoreInheritedDiscriminators;
-
-        public YamlDiscriminatorTypeInspector(YamlDotNet.Serialization.ITypeInspector innerTypeDescriptor)
-            : this(innerTypeDescriptor, false)
-        {
-        }
-
-        public YamlDiscriminatorTypeInspector(YamlDotNet.Serialization.ITypeInspector innerTypeDescriptor, bool ignoreInheritedDiscriminators)
-        {
-            if (innerTypeDescriptor == null)
-            {
-                throw new System.ArgumentNullException("innerTypeDescriptor");
-            }
-
-            this.innerTypeDescriptor = innerTypeDescriptor;
-            this.ignoreInheritedDiscriminators = ignoreInheritedDiscriminators;
-        }
-
-        public override System.Collections.Generic.IEnumerable<YamlDotNet.Serialization.IPropertyDescriptor> GetProperties(System.Type type, object container)
-        {
-            var innerProperties = innerTypeDescriptor.GetProperties(type, container);
-
-            var discriminatorAttribute = (YamlDiscriminatorAttribute)System.Attribute.GetCustomAttribute(type, typeof(YamlDiscriminatorAttribute));
-            var inheritanceAttributes = (JsonInheritanceAttribute[])System.Attribute.GetCustomAttributes(type, typeof(JsonInheritanceAttribute));
-            var typeMatch = System.Array.Find(inheritanceAttributes, attribute => attribute.Type == type)
-                ?? System.Array.Find(inheritanceAttributes, attribute => attribute.Type.IsAssignableFrom(type));
-            if (discriminatorAttribute != null && typeMatch != null)
-            {
-                return System.Linq.Enumerable.Concat(new[]
-                {
-                    new DiscriminatorPropertyDescriptor(discriminatorAttribute.Discriminator, typeMatch.Key)
-                }, innerProperties);
-            }
-
-            if (ignoreInheritedDiscriminators)
-            {
-                var inheritedDiscriminator = GetInheritedDiscriminator(type);
-                if (inheritedDiscriminator != null)
-                {
-                    return System.Linq.Enumerable.Concat(new[]
-                    {
-                        new DiscriminatorPropertyDescriptor(inheritedDiscriminator, null)
-                    }, innerProperties);
-                }
-            }
-
-            return innerProperties;
-        }
-
-        static string GetInheritedDiscriminator(System.Type type)
-        {
-            foreach (var attribute in type.GetCustomAttributes(true))
-            {
-                var attributeType = attribute.GetType();
-                if (attributeType.Name == "YamlDiscriminatorAttribute")
-                {
-                    return (string)attributeType.GetProperty("Discriminator").GetValue(attribute, null);
-                }
-            }
-
-            return null;
-        }
-
-        class DiscriminatorPropertyDescriptor : YamlDotNet.Serialization.IPropertyDescriptor
-        {
-            readonly string key;
-
-            public DiscriminatorPropertyDescriptor(string discriminator, string value)
-            {
-                ScalarStyle = YamlDotNet.Core.ScalarStyle.Plain;
-                Name = discriminator;
-                key = value;
-            }
-
-            public string Name { get; private set; }
-
-            public bool Required
-            {
-                get { return true; }
-            }
-
-            public bool CanWrite
-            {
-                get { return true; }
-            }
-
-            public System.Type Type
-            {
-                get { return typeof(string); }
-            }
-
-            public System.Type TypeOverride { get; set; }
-
-            public System.Type ConverterType
-            {
-                get { return null; }
-            }
-
-            public bool AllowNulls
-            {
-                get { return false; }
-            }
-
-            public int Order { get; set; }
-
-            public YamlDotNet.Core.ScalarStyle ScalarStyle { get; set; }
-
-            public T GetCustomAttribute<T>() where T : System.Attribute
-            {
-                return null;
-            }
-
-            public YamlDotNet.Serialization.IObjectDescriptor Read(object target)
-            {
-                return new YamlDotNet.Serialization.ObjectDescriptor(key, Type, Type, ScalarStyle);
-            }
-
-            public void Write(object target, object value)
-            {
-            }
-        }
-    }
-
-
     /// <summary>
-    /// Serializes a sequence of data model objects into YAML strings.
+    /// Represents an operator that serializes a sequence of data model objects into YAML strings.
     /// </summary>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    [System.ComponentModel.DescriptionAttribute("Serializes a sequence of data model objects into YAML strings.")]
-    [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Transform)]
-    [Bonsai.CombinatorAttribute()]
-    public partial class SerializeToYaml
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    public partial class SerializeToYaml : Bonsai.Sgen.Runtime.Yaml.YamlSerializerBase
     {
     
-        private System.IObservable<string> Process<T>(System.IObservable<T> source)
-        {
-            return System.Reactive.Linq.Observable.Defer(() =>
-            {
-                var serializer = new YamlDotNet.Serialization.SerializerBuilder()
-                    .WithQuotingNecessaryStrings()
-                    .WithYamlFormatter(new YamlDotNet.Serialization.YamlFormatter { PotentiallyQuoteEnums = _ => false })
-                    .WithTypeInspector(inspector => new YamlDiscriminatorTypeInspector(inspector))
-                    .WithTypeConverter(new YamlDotNet.Serialization.Converters.DateTimeOffsetConverter())
-                    .Build();
-                return System.Reactive.Linq.Observable.Select(source, value => serializer.Serialize(value)); 
-            });
-        }
-
         public System.IObservable<string> Process(System.IObservable<Cat> source)
         {
             return Process<Cat>(source);
@@ -549,97 +378,20 @@ namespace PersonAndDiscriminatedPets
 
 
     /// <summary>
-    /// Deserializes a sequence of YAML strings into data model objects.
+    /// Represents an operator that deserializes a sequence of YAML strings into data model objects.
     /// </summary>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    [System.ComponentModel.DescriptionAttribute("Deserializes a sequence of YAML strings into data model objects.")]
-    [System.ComponentModel.DefaultPropertyAttribute("Type")]
-    [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Transform)]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<Cat>))]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<Dog>))]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<PersonAndPet>))]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<Pet>))]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<PetBase>))]
-    public partial class DeserializeFromYaml : Bonsai.Expressions.SingleArgumentExpressionBuilder
+    public partial class DeserializeFromYaml : Bonsai.Sgen.Runtime.Yaml.YamlDeserializerBase
     {
     
         public DeserializeFromYaml()
         {
             Type = new Bonsai.Expressions.TypeMapping<Cat>();
-        }
-
-        public Bonsai.Expressions.TypeMapping Type { get; set; }
-
-        public override System.Linq.Expressions.Expression Build(System.Collections.Generic.IEnumerable<System.Linq.Expressions.Expression> arguments)
-        {
-            var typeMapping = (Bonsai.Expressions.TypeMapping)Type;
-            var returnType = typeMapping.GetType().GetGenericArguments()[0];
-            return System.Linq.Expressions.Expression.Call(
-                typeof(DeserializeFromYaml),
-                "Process",
-                new System.Type[] { returnType },
-                System.Linq.Enumerable.Single(arguments));
-        }
-
-        private static void AddTypeDiscriminator<T>(YamlDotNet.Serialization.BufferedDeserialization.ITypeDiscriminatingNodeDeserializerOptions o)
-        {
-            var baseType = typeof(T);
-            var discriminator = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<YamlDiscriminatorAttribute>(baseType).Discriminator;
-            var typeMapping = System.Linq.Enumerable.ToDictionary(
-                System.Reflection.CustomAttributeExtensions.GetCustomAttributes<JsonInheritanceAttribute>(baseType),
-                attr => attr.Key,
-                attr => attr.Type);
-            o.AddKeyValueTypeDiscriminator<T>(discriminator, typeMapping);
-        }
-
-        class UnionNodeDeserializer : YamlDotNet.Serialization.INodeDeserializer
-        {
-            readonly YamlDotNet.Serialization.INodeDeserializer innerDeserializer;
-
-            public UnionNodeDeserializer(YamlDotNet.Serialization.INodeDeserializer innerDeserializer)
-            {
-                this.innerDeserializer = innerDeserializer;
-            }
-
-            public bool Deserialize(
-                YamlDotNet.Core.IParser reader,
-                System.Type expectedType,
-                System.Func<YamlDotNet.Core.IParser, System.Type, object> nestedObjectDeserializer,
-                out object value,
-                YamlDotNet.Serialization.ObjectDeserializer rootDeserializer)
-            {
-                if (!System.Attribute.IsDefined(expectedType, typeof(YamlDiscriminatorAttribute), false))
-                {
-                    value = null;
-                    return false;
-                }
-
-                return innerDeserializer.Deserialize(reader, expectedType, nestedObjectDeserializer, out value, rootDeserializer);
-            }
-        }
-
-        private static System.IObservable<T> Process<T>(System.IObservable<string> source)
-        {
-            return System.Reactive.Linq.Observable.Defer(() =>
-            {
-                var serializer = new YamlDotNet.Serialization.DeserializerBuilder()
-                    .WithTypeInspector(inspector => new YamlDiscriminatorTypeInspector(inspector, true))
-                    .WithTypeDiscriminatingNodeDeserializer(o =>
-                    {
-                        AddTypeDiscriminator<Pet>(o);
-                    })
-                    .WithNodeDeserializer(
-                        inner => new UnionNodeDeserializer(inner),
-                        s => s.InsteadOf<YamlDotNet.Serialization.BufferedDeserialization.TypeDiscriminatingNodeDeserializer>())
-                    .WithTypeConverter(new YamlDotNet.Serialization.Converters.DateTimeOffsetConverter())
-                    .Build();
-                return System.Reactive.Linq.Observable.Select(source, value =>
-                {
-                    var reader = new System.IO.StringReader(value);
-                    var parser = new YamlDotNet.Core.MergingParser(new YamlDotNet.Core.Parser(reader));
-                    return serializer.Deserialize<T>(parser);
-                });
-            });
         }
     }
 }

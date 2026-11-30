@@ -193,17 +193,12 @@ The `SerializeToJson` and `SerializeToYaml` operators convert an object of any t
 
 ### Package references
 
-The generated code depends on the library of the chosen serializer, so the `Extensions.csproj` file needs the matching package reference:
+The generated code depends on the runtime package of each chosen serializer. Install the package from the Bonsai package manager, and add a matching reference, with the same version as `Bonsai.Sgen`, to the `Extensions.csproj` file:
 
 ```xml
-<PackageReference Include="YamlDotNet" Version="16.3.0" />
+<PackageReference Include="Bonsai.Sgen.Runtime.Yaml" Version="0.12.0" />
 ```
 
 ```xml
-<PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+<PackageReference Include="Bonsai.Sgen.Runtime.Json" Version="0.12.0" />
 ```
-
-The Bonsai environment needs the same package. `YamlDotNet` is already included with the Bonsai editor, whereas `Newtonsoft.Json` has to be installed from the package manager.
-
-> [!TIP]
-> The package manager lists only Bonsai packages by default. Check "Show advanced" to search for other packages, such as `Newtonsoft.Json`.

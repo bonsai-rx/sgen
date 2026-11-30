@@ -6,12 +6,12 @@ namespace Bonsai.Sgen.Tests
     {
         public static Task<JsonSchema> FromJsonAsync(string json)
         {
-            return JsonSchema.FromJsonAsync(json, documentPath: null, JsonSchemaExtensions.CreateJsonReferenceResolverFactory());
+            return SgenSchema.ParseAsync(json);
         }
 
         public static Task<JsonSchema> FromFileAsync(string filePath)
         {
-            return JsonSchema.FromFileAsync(filePath, JsonSchemaExtensions.CreateJsonReferenceResolverFactory());
+            return SgenSchema.LoadAsync(filePath);
         }
 
         public static Task<JsonSchema> FromJsonAsync(

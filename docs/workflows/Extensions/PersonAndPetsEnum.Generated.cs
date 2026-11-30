@@ -9,7 +9,8 @@ namespace PersonAndPetsEnum
 {
     #pragma warning disable // Disable all warnings
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Source)]
     [Bonsai.CombinatorAttribute(MethodName="Generate")]
     public partial class Person
@@ -35,7 +36,7 @@ namespace PersonAndPetsEnum
             _dateOfBirth = other._dateOfBirth;
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="age")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="age")]
         public int Age
         {
             get
@@ -48,7 +49,7 @@ namespace PersonAndPetsEnum
             }
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="firstName")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="firstName")]
         public string FirstName
         {
             get
@@ -61,7 +62,7 @@ namespace PersonAndPetsEnum
             }
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="lastName")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="lastName")]
         public string LastName
         {
             get
@@ -75,7 +76,7 @@ namespace PersonAndPetsEnum
         }
     
         [System.Xml.Serialization.XmlIgnoreAttribute()]
-        [YamlDotNet.Serialization.YamlIgnoreAttribute()]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="dateOfBirth")]
         public System.DateTimeOffset DateOfBirth
         {
             get
@@ -88,7 +89,6 @@ namespace PersonAndPetsEnum
             }
         }
     
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="dateOfBirth")]
         [System.ComponentModel.BrowsableAttribute(false)]
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Never)]
         [System.Xml.Serialization.XmlElementAttribute("DateOfBirth")]
@@ -138,7 +138,8 @@ namespace PersonAndPetsEnum
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [Bonsai.Sgen.Runtime.StringEnumAttribute()]
     public enum Pet
     {
     
@@ -159,7 +160,8 @@ namespace PersonAndPetsEnum
     }
 
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Source)]
     [Bonsai.CombinatorAttribute(MethodName="Generate")]
     public partial class PersonAndPets
@@ -181,7 +183,7 @@ namespace PersonAndPetsEnum
         }
     
         [System.Xml.Serialization.XmlIgnoreAttribute()]
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="owner")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="owner")]
         public Person Owner
         {
             get
@@ -195,7 +197,7 @@ namespace PersonAndPetsEnum
         }
     
         [System.Xml.Serialization.XmlIgnoreAttribute()]
-        [YamlDotNet.Serialization.YamlMemberAttribute(Alias="pets")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="pets")]
         public System.Collections.Generic.List<Pet> Pets
         {
             get
@@ -241,28 +243,12 @@ namespace PersonAndPetsEnum
 
 
     /// <summary>
-    /// Serializes a sequence of data model objects into YAML strings.
+    /// Represents an operator that serializes a sequence of data model objects into YAML strings.
     /// </summary>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    [System.ComponentModel.DescriptionAttribute("Serializes a sequence of data model objects into YAML strings.")]
-    [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Transform)]
-    [Bonsai.CombinatorAttribute()]
-    public partial class SerializeToYaml
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
+    public partial class SerializeToYaml : Bonsai.Sgen.Runtime.Yaml.YamlSerializerBase
     {
     
-        private System.IObservable<string> Process<T>(System.IObservable<T> source)
-        {
-            return System.Reactive.Linq.Observable.Defer(() =>
-            {
-                var serializer = new YamlDotNet.Serialization.SerializerBuilder()
-                    .WithQuotingNecessaryStrings()
-                    .WithYamlFormatter(new YamlDotNet.Serialization.YamlFormatter { PotentiallyQuoteEnums = _ => false })
-                    .WithTypeConverter(new YamlDotNet.Serialization.Converters.DateTimeOffsetConverter())
-                    .Build();
-                return System.Reactive.Linq.Observable.Select(source, value => serializer.Serialize(value)); 
-            });
-        }
-
         public System.IObservable<string> Process(System.IObservable<Person> source)
         {
             return Process<Person>(source);
@@ -276,49 +262,17 @@ namespace PersonAndPetsEnum
 
 
     /// <summary>
-    /// Deserializes a sequence of YAML strings into data model objects.
+    /// Represents an operator that deserializes a sequence of YAML strings into data model objects.
     /// </summary>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (YamlDotNet v16.0.0.0)")]
-    [System.ComponentModel.DescriptionAttribute("Deserializes a sequence of YAML strings into data model objects.")]
-    [System.ComponentModel.DefaultPropertyAttribute("Type")]
-    [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Transform)]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (YamlDotNet v16.0.0.0)")]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<Person>))]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<PersonAndPets>))]
-    public partial class DeserializeFromYaml : Bonsai.Expressions.SingleArgumentExpressionBuilder
+    public partial class DeserializeFromYaml : Bonsai.Sgen.Runtime.Yaml.YamlDeserializerBase
     {
     
         public DeserializeFromYaml()
         {
             Type = new Bonsai.Expressions.TypeMapping<PersonAndPets>();
-        }
-
-        public Bonsai.Expressions.TypeMapping Type { get; set; }
-
-        public override System.Linq.Expressions.Expression Build(System.Collections.Generic.IEnumerable<System.Linq.Expressions.Expression> arguments)
-        {
-            var typeMapping = (Bonsai.Expressions.TypeMapping)Type;
-            var returnType = typeMapping.GetType().GetGenericArguments()[0];
-            return System.Linq.Expressions.Expression.Call(
-                typeof(DeserializeFromYaml),
-                "Process",
-                new System.Type[] { returnType },
-                System.Linq.Enumerable.Single(arguments));
-        }
-
-        private static System.IObservable<T> Process<T>(System.IObservable<string> source)
-        {
-            return System.Reactive.Linq.Observable.Defer(() =>
-            {
-                var serializer = new YamlDotNet.Serialization.DeserializerBuilder()
-                    .WithTypeConverter(new YamlDotNet.Serialization.Converters.DateTimeOffsetConverter())
-                    .Build();
-                return System.Reactive.Linq.Observable.Select(source, value =>
-                {
-                    var reader = new System.IO.StringReader(value);
-                    var parser = new YamlDotNet.Core.MergingParser(new YamlDotNet.Core.Parser(reader));
-                    return serializer.Deserialize<T>(parser);
-                });
-            });
         }
     }
 }

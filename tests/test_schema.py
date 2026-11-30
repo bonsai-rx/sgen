@@ -119,9 +119,7 @@ class Count(RootModel[int]):
 
 
 def _definitions(*models: SchemaType) -> dict:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", SgenWarning)
-        return export_schema(*models)["$defs"]
+    return export_schema(*models)["$defs"]
 
 
 def test_typename_from_module_namespace():
@@ -1078,23 +1076,6 @@ def test_local_type_description_kept():
     assert definitions["Home"]["properties"]["basket"]["description"] == "A basket."
 
 
-def test_local_type_union_from_other_namespace_warns():
-    """A local type referring to a union of another namespace warns of the YAML gap."""
-
-    class Basket(BaseModel):
-        """A basket."""
-
-        animal: derived.Animal
-
-    class Home(SchemaModel):
-        """A home."""
-
-        basket: Basket
-
-    with pytest.warns(SgenWarning, match="Basket.animal refers to union TestHelper.Derived.Animal"):
-        export_schema(Home, allow_local_types=True)
-
-
 def test_local_types_unsupported_type_raises_on_export():
     """A type that generated code cannot represent raises even when local types are allowed."""
 
@@ -1121,11 +1102,11 @@ def test_description_of_type_kept():
     assert properties["accent"]["description"] == "The color used for highlights."
 
 
-def test_union_from_other_namespace_warns():
-    """A field referring to a union of another namespace warns, while a redefinition does not."""
-    with pytest.warns(SgenWarning, match="Household.animal") as record:
+def test_union_from_other_namespace_does_not_warn():
+    """A field referring to a union of another namespace exports with no warning."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", SgenWarning)
         export_schema(owners.Household, owners.Shelter)
-    assert len(record) == 1
 
 
 def test_integer_enum_specifies_value_names():
@@ -1473,18 +1454,6 @@ def test_alias_union_explicit_typename():
         pack: Pack
 
     assert _definitions(Sled)["Pack"]["x-sgen-typename"] == "Kennel.Pack"
-
-
-def test_alias_union_from_other_namespace_warns():
-    """Referring to a union alias from another namespace warns of the YAML gap."""
-
-    class Visitor(SchemaModel):
-        """A visitor."""
-
-        companion: derived.Companion
-
-    with pytest.warns(SgenWarning, match="TestHelper.Derived.Companion from another namespace"):
-        export_schema(Visitor)
 
 
 def test_alias_union_without_discriminator_raises():

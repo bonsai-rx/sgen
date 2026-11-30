@@ -29,8 +29,7 @@ namespace Bonsai.Sgen.Tests
         public void GenerateWithEmptyDefinitions_EmitEmptyCodeBlock()
         {
             var schema = new JsonSchema();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -38,8 +37,7 @@ namespace Bonsai.Sgen.Tests
         public async Task GenerateWithDefinitionsOnly_EmitDefinitionTypes()
         {
             var schema = await CreateCommonDefinitions();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("public partial class CommonType"), "Missing type definition.");
             CompilerTestHelper.CompileFromSource(code);
         }
@@ -48,8 +46,7 @@ namespace Bonsai.Sgen.Tests
         public async Task GenerateWithExternalTypeReferenceProperty_OmitExternalTypeDefinition()
         {
             var schemaA = await CreateCommonDefinitions();
-            var generatorA = TestHelper.CreateGenerator(schemaA, schemaNamespace: $"{nameof(TestHelper)}.Base");
-            var codeA = generatorA.GenerateFile();
+            var codeA = TestHelper.GenerateFile(schemaA, codeNamespace: $"{nameof(TestHelper)}.Base");
 
             var schemaB = await SchemaTestHelper.FromJsonAsync(@"
 {
@@ -73,10 +70,9 @@ documentPath: "",
 schema => new TestJsonReferenceResolver(
     new JsonSchemaAppender(schema, new DefaultTypeNameGenerator()),
     schemaA,
-    generatorA.Settings.Namespace));
+    codeNamespace: $"{nameof(TestHelper)}.Base"));
 
-            var generatorB = TestHelper.CreateGenerator(schemaB, schemaNamespace: $"{nameof(TestHelper)}.Derived");
-            var codeB = generatorB.GenerateFile();
+            var codeB = TestHelper.GenerateFile(schemaB, codeNamespace: $"{nameof(TestHelper)}.Derived");
             Assert.IsTrue(codeB.Contains("public TestHelper.Base.CommonType Bar"), "Incorrect type declaration.");
             CompilerTestHelper.CompileFromSource(codeA, codeB);
         }
@@ -85,8 +81,7 @@ schema => new TestJsonReferenceResolver(
         public async Task GenerateWithExternalBaseTypeReference_OmitExternalTypeDefinition()
         {
             var schemaA = await CreateCommonDefinitions();
-            var generatorA = TestHelper.CreateGenerator(schemaA, schemaNamespace: $"{nameof(TestHelper)}.Base");
-            var codeA = generatorA.GenerateFile();
+            var codeA = TestHelper.GenerateFile(schemaA, codeNamespace: $"{nameof(TestHelper)}.Base");
 
             var schemaB = await SchemaTestHelper.FromJsonAsync(@"
 {
@@ -115,10 +110,9 @@ documentPath: "",
 schema => new TestJsonReferenceResolver(
     new JsonSchemaAppender(schema, new DefaultTypeNameGenerator()),
     schemaA,
-    generatorA.Settings.Namespace));
+    codeNamespace: $"{nameof(TestHelper)}.Base"));
 
-            var generatorB = TestHelper.CreateGenerator(schemaB, schemaNamespace: $"{nameof(TestHelper)}.Derived");
-            var codeB = generatorB.GenerateFile();
+            var codeB = TestHelper.GenerateFile(schemaB, codeNamespace: $"{nameof(TestHelper)}.Derived");
             Assert.IsTrue(codeB.Contains("class DerivedType : TestHelper.Base.CommonType"), "Incorrect type declaration.");
             CompilerTestHelper.CompileFromSource(codeA, codeB);
         }
@@ -152,8 +146,7 @@ schema => new TestJsonReferenceResolver(
                 schemaA,
                 schemaNamespace));
 
-            var generatorB = TestHelper.CreateGenerator(schemaB, schemaNamespace: schemaNamespace);
-            var codeB = generatorB.GenerateFile();
+            var codeB = TestHelper.GenerateFile(schemaB, schemaNamespace);
             Assert.IsTrue(codeB.Contains("public partial class CommonType"), "Missing internal type definition.");
             CompilerTestHelper.CompileFromSource(codeB);
         }
@@ -173,8 +166,7 @@ schema => new TestJsonReferenceResolver(
                 definition.Value.ExtensionData[JsonSchemaExtensions.TypeNameAnnotation] = $"TestHelper.Base.{definition.Key}";
             }
 
-            var generator = TestHelper.CreateGenerator(schema, schemaNamespace: nameof(TestHelper) + ".Derived");
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, codeNamespace: nameof(TestHelper) + ".Derived");
             Assert.IsTrue(code.Contains("public TestHelper.Base.Animal Animal"), "Container must reference external type.");
             Assert.IsTrue(!code.Contains("public partial class Animal"), "External discriminator base type should not be generated.");
 

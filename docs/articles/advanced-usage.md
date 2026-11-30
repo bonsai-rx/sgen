@@ -70,7 +70,7 @@ Match operators also accept a sequence of any other type, such as `object`, and 
 
 A tagged union can include a member type that is defined outside the generated code, such as a type generated from another schema. It can also include a type that already derives from another type, such as a member of another union.
 
-C# has no union types of its own, so `Bonsai.Sgen` models a tagged union as a base type that each member derives from. A type can derive from only one base, and only if it is generated in the same schema, so `Bonsai.Sgen` generates a wrapper type for each of the other members instead. The wrapper changes neither the data format nor how the union is used in a workflow. When every member derives from the same base type through `allOf`, no member is wrapped. The union base derives from the shared base type instead, and each member derives from the union base, so the shared properties are available on the union base.
+C# has no union types of its own, so `Bonsai.Sgen` models a tagged union as a base type that each member derives from. A type can derive from only one base, and only if it is generated in the same schema, so `Bonsai.Sgen` generates an adapter type for each of the other members instead. The adapter changes neither the data format nor how the union is used in a workflow. When every member derives from the same base type through `allOf`, no member is adapted. The union base derives from the shared base type instead, and each member derives from the union base, so the shared properties are available on the union base.
 
 For example, the `Dog` member below refers to the `Dog` type generated from [person-and-dog.json](~/workflows/person-and-dog.json) through the `x-sgen-typename` annotation:
 
@@ -103,7 +103,7 @@ For example, the `Dog` member below refers to the `Dog` type generated from [per
 }
 ```
 
-Given this schema, `Bonsai.Sgen` generates `Cat` as a subtype of `Pet` as before. For the external `Dog` it generates a wrapper type `PetDog`, named after the union type and the discriminator tag, which derives from `Pet` and holds the `Dog` in its `Value` property. The `Pet` type also uses this wrapper type to convert implicitly from `Dog`:
+Given this schema, `Bonsai.Sgen` generates `Cat` as a subtype of `Pet` as before. For the external `Dog` it generates an adapter type `PetDog`, named after the union type and the discriminator tag, which derives from `Pet` and holds the `Dog` in its `Value` property. The `Pet` type also uses this adapter type to convert implicitly from `Dog`:
 
 ```csharp
 public partial class Pet
@@ -121,19 +121,16 @@ A `Dog` is serialized with its `petType` discriminator tag next to its own prope
 { "owner": "Ana", "pet": { "petType": "dog", "name": "Rex", "breed": "Collie", "age": 3 } }
 ```
 
-In a workflow, a `MatchPet` operator with its `Type` set to `Dog` specifies a sequence that keeps only the `PetDog` wrappers of the `Pet` sequence and emits the `Dog` object held in each of them. For a sequence of `object`, it also keeps any plain `Dog` values. The implicit conversion from `Dog` wraps a `Dog` in a `PetDog` whenever it is assigned to a property of type `Pet`.
+In a workflow, a `MatchPet` operator with its `Type` set to `Dog` specifies a sequence that keeps only the `PetDog` adapters of the `Pet` sequence and emits the `Dog` object held in each of them. For a sequence of `object`, it also keeps any plain `Dog` values. The implicit conversion from `Dog` creates a `PetDog` adapter whenever a `Dog` is assigned to a property of type `Pet`.
 
-Wrapper types are internal to the generated code, although a wrapped member still appears in visualizers under the name of its wrapper, such as `PetDog { Value = Dog { Name = Rex, Breed = Collie, Age = 3 } }`. A custom operator written in C# can read the member held by a wrapper through the generated `IUnionWrapper<T>` interface, for example by testing a `Pet` with `as IUnionWrapper<PersonAndDog.Dog>`.
+Adapter types are internal to the generated code, although an adapted member still appears in visualizers under the name of its adapter, such as `PetDog { Value = Dog { Name = Rex, Breed = Collie, Age = 3 } }`. A custom operator written in C# can read the member held by an adapter through the [`IUnionAdapter<T>`] interface, for example by testing a `Pet` with `as IUnionAdapter<PersonAndDog.Dog>`.
 
 > [!NOTE]
 > Generation fails with an error for:
 >
 > - An external member that is itself a tagged union. List its members directly in one union instead.
-> - A wrapper type name that clashes with an existing type. Rename the discriminator tag of that member.
-> - A wrapped member whose ordinary property has the same name as the discriminator, since its value would be lost. Declare the property as a constant or rename it.
-
-> [!TIP]
-> To use a tagged union in another schema, define the union again in that schema and refer to its members through `x-sgen-typename`, rather than referring to the union type itself. A union type from another schema round-trips only with the JSON serializer, since the YAML serializer of a schema handles only the unions defined in that schema.
+> - An adapter type name that clashes with an existing type. Rename the discriminator tag of that member.
+> - An adapted member whose ordinary property has the same name as the discriminator, since its value would be lost. Declare the property as a constant or rename it.
 
 ## Extending generated code with `partial` classes
 
@@ -169,3 +166,6 @@ In a workflow, the `Add` operator then sums `Cat` objects:
 - `x-abstract`: Marks a class as abstract, so no operator is generated for it.
 - `x-enumNames`: Specifies the names of the generated enum members, in the same order as the values listed in `enum`.
 - `x-sgen-typename`: Specifies the fully qualified type name of a definition. A definition whose name is inside the generated namespace is generated under that name. A definition whose name is outside it refers to an existing type, which is not generated, so a type generated from one schema can be used by another.
+
+<!--Reference Style Links -->
+[`IUnionAdapter<T>`]: xref:Bonsai.Sgen.Runtime.IUnionAdapter%601

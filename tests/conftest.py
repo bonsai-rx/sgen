@@ -4,14 +4,13 @@ import json
 import shlex
 import shutil
 import subprocess
-import warnings
 from functools import cache
 from pathlib import Path
 
 import pytest
 from models import base, derived, local, owners, plain
 
-from bonsai.sgen import SgenWarning, schema_types, write_schema
+from bonsai.sgen import schema_types, write_schema
 
 GENERATOR = Path(__file__).parents[1] / "src" / "Bonsai.Sgen" / "Bonsai.Sgen.csproj"
 """Project of the generator under test."""
@@ -83,12 +82,8 @@ def generator() -> list[str]:
 def runner(tmp_path_factory: pytest.TempPathFactory, generator: list[str]) -> Runner:
     """Generates code for every test namespace with the local generator and compiles it."""
     root = tmp_path_factory.mktemp("interop")
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", SgenWarning)
-        paths = [
-            write_schema(root, *schema_types(module)) for module in (base, derived, local, owners)
-        ]
-        paths.append(write_schema(root, *schema_types(plain), allow_local_types=True))
+    paths = [write_schema(root, *schema_types(module)) for module in (base, derived, local, owners)]
+    paths.append(write_schema(root, *schema_types(plain), allow_local_types=True))
 
     generated = root / "Generated"
     for path in paths:

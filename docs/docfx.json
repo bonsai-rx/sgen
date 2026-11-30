@@ -6,7 +6,7 @@
         {
           "src": "../src/",
           "files": "**/*.csproj",
-          "exclude": "**/*.Tests.csproj"
+          "exclude": ["**/*.Tests.csproj", "Bonsai.Sgen/Bonsai.Sgen.csproj"]
         }
       ],
       "output": "../artifacts/docs/api/",

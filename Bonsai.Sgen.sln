@@ -5,7 +5,15 @@ VisualStudioVersion = 17.3.32825.248
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen", "src\Bonsai.Sgen\Bonsai.Sgen.csproj", "{871C451B-BCFC-4DBA-B65E-35BB52D8F379}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen.CodeGeneration", "src\Bonsai.Sgen.CodeGeneration\Bonsai.Sgen.CodeGeneration.csproj", "{88B524E3-BC4C-4C1D-9DC0-EA024BC55EC4}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen.Interop.Tests", "tests\Bonsai.Sgen.Interop.Tests\Bonsai.Sgen.Interop.Tests.csproj", "{BC340EC2-A19E-4E36-8876-D37300791CC1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen.Runtime", "src\Bonsai.Sgen.Runtime\Bonsai.Sgen.Runtime.csproj", "{8E43B960-758C-4CD3-A601-CFECC0CB98D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen.Runtime.Json", "src\Bonsai.Sgen.Runtime.Json\Bonsai.Sgen.Runtime.Json.csproj", "{76341B93-0780-4108-9BE3-8E3DFACF14D6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen.Runtime.Yaml", "src\Bonsai.Sgen.Runtime.Yaml\Bonsai.Sgen.Runtime.Yaml.csproj", "{A48CD29A-6273-4FEA-A049-3F341D00F5A1}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Bonsai.Sgen.Tests", "tests\Bonsai.Sgen.Tests\Bonsai.Sgen.Tests.csproj", "{DF485243-376F-4632-A637-D489B799F59A}"
 EndProject
@@ -29,10 +37,26 @@ Global
 		{871C451B-BCFC-4DBA-B65E-35BB52D8F379}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{871C451B-BCFC-4DBA-B65E-35BB52D8F379}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{871C451B-BCFC-4DBA-B65E-35BB52D8F379}.Release|Any CPU.Build.0 = Release|Any CPU
+		{88B524E3-BC4C-4C1D-9DC0-EA024BC55EC4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{88B524E3-BC4C-4C1D-9DC0-EA024BC55EC4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{88B524E3-BC4C-4C1D-9DC0-EA024BC55EC4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{88B524E3-BC4C-4C1D-9DC0-EA024BC55EC4}.Release|Any CPU.Build.0 = Release|Any CPU
 		{BC340EC2-A19E-4E36-8876-D37300791CC1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{BC340EC2-A19E-4E36-8876-D37300791CC1}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{BC340EC2-A19E-4E36-8876-D37300791CC1}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{BC340EC2-A19E-4E36-8876-D37300791CC1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{8E43B960-758C-4CD3-A601-CFECC0CB98D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{8E43B960-758C-4CD3-A601-CFECC0CB98D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{8E43B960-758C-4CD3-A601-CFECC0CB98D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{8E43B960-758C-4CD3-A601-CFECC0CB98D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{76341B93-0780-4108-9BE3-8E3DFACF14D6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{76341B93-0780-4108-9BE3-8E3DFACF14D6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{76341B93-0780-4108-9BE3-8E3DFACF14D6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{76341B93-0780-4108-9BE3-8E3DFACF14D6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A48CD29A-6273-4FEA-A049-3F341D00F5A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A48CD29A-6273-4FEA-A049-3F341D00F5A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A48CD29A-6273-4FEA-A049-3F341D00F5A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A48CD29A-6273-4FEA-A049-3F341D00F5A1}.Release|Any CPU.Build.0 = Release|Any CPU
 		{DF485243-376F-4632-A637-D489B799F59A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{DF485243-376F-4632-A637-D489B799F59A}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{DF485243-376F-4632-A637-D489B799F59A}.Release|Any CPU.ActiveCfg = Release|Any CPU

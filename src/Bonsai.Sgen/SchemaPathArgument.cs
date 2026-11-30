@@ -1,6 +1,6 @@
 ﻿using System.CommandLine;
+using Bonsai.Sgen.CodeGeneration;
 using NJsonSchema;
-using NJsonSchema.References;
 
 namespace Bonsai.Sgen
 {
@@ -22,22 +22,17 @@ namespace Bonsai.Sgen
             });
         }
 
-        public async Task<SchemaDocument> LoadSchemaAsync(
-            ParseResult parseResult,
-            Func<JsonSchema, JsonReferenceResolver> referenceResolverFactory,
-            CancellationToken cancellationToken)
+        public async Task<SchemaDocument> LoadSchemaAsync(ParseResult parseResult, CancellationToken cancellationToken)
         {
             var schemaPath = parseResult.GetValue(this);
             if (schemaPath is null && Console.IsInputRedirected)
             {
                 using var stream = Console.OpenStandardInput();
-                var inputSchema = await JsonSchema.FromJsonAsync(stream, documentPath: null, referenceResolverFactory, cancellationToken);
+                var inputSchema = await SgenSchema.LoadAsync(stream, cancellationToken);
                 return new SchemaDocument(inputSchema, !string.IsNullOrEmpty(inputSchema.Title) ? inputSchema.Title : "DataSchema");
             }
 
-            var schema = IsUrl(schemaPath!)
-                ? await JsonSchema.FromUrlAsync(schemaPath!, referenceResolverFactory, cancellationToken)
-                : await JsonSchema.FromFileAsync(Path.GetFullPath(schemaPath!), referenceResolverFactory, cancellationToken);
+            var schema = await SgenSchema.LoadAsync(schemaPath!, cancellationToken);
             return new SchemaDocument(schema, GetSchemaName(schemaPath!));
         }
 

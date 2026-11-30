@@ -1,7 +1,6 @@
 """Exports the JSON schema documents from which Bonsai.Sgen generates code."""
 
 import json
-import warnings
 from collections.abc import Iterator
 from os import PathLike
 from pathlib import Path
@@ -16,12 +15,10 @@ from .schema import (
     SchemaModel,
     SchemaType,
     SchemaUnion,
-    SgenWarning,
     _add_enum_names,
     _alias_marker,
     _exporting,
     _is_generic,
-    _namespace,
     get_typename,
 )
 
@@ -179,31 +176,6 @@ def _remove_unreferenced_definitions(
         del definitions[key]
 
 
-def _warn_unions_from_other_namespaces(
-    definitions: dict[str, JsonSchemaValue], local_namespace: str | None
-) -> None:
-    for key, definition in definitions.items():
-        typename = definition.get(TYPENAME_KEY)
-        namespace = _namespace(typename) if typename is not None else local_namespace
-        if namespace is None:
-            continue
-        for path, target in _references(definition, key):
-            union = definitions.get(target, {})
-            union_typename = union.get(TYPENAME_KEY)
-            if (
-                "discriminator" in union
-                and union_typename is not None
-                and _namespace(union_typename) != namespace
-            ):
-                warnings.warn(
-                    f"{path} refers to union {union_typename} from another namespace, which "
-                    "the generated YAML serializer cannot read or write. Redefine the union in "
-                    f"{namespace} over the same members.",
-                    SgenWarning,
-                    stacklevel=3,
-                )
-
-
 def schema_types(module: ModuleType) -> list[SchemaType]:
     """Returns the models, unions, and union aliases defined in a module, in declaration order.
 
@@ -248,14 +220,11 @@ def export_schema(*models: SchemaType, allow_local_types: bool = False) -> JsonS
             a discriminator, or an anonymous discriminated union, when two definitions share
             a type name, which would define the same type twice, or when a field is read and
             written under different keys.
-
-    Warns:
-        SgenWarning: If a type refers to a union from another namespace, which the generated
-            YAML serializer cannot read or write.
     """
     if not models:
         raise ValueError("No models to export.")
-    namespaces = {_namespace(get_typename(model)) for model in models}
+    for model in models:
+        get_typename(model)
     with _exporting():
         roots, schema = TypeAdapter.json_schemas(
             [(index, "validation", TypeAdapter(model)) for index, model in enumerate(models)],
@@ -294,8 +263,6 @@ def export_schema(*models: SchemaType, allow_local_types: bool = False) -> JsonS
             "subclasses of SchemaModel, SchemaEnum, or SchemaUnion, or allow them as local "
             "types."
         )
-    local_namespace = next(iter(namespaces)) if len(namespaces) == 1 else None
-    _warn_unions_from_other_namespaces(definitions, local_namespace)
     return schema
 
 

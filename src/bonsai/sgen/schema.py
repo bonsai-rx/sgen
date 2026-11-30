@@ -477,7 +477,7 @@ class SchemaUnion(RootModel[Any]):
     the member types, discriminated either by a constant tag declared by each member, through
     `Field(discriminator=...)`, or by tags assigned by the union, through `DiscriminatedUnion`.
     The type name of the union follows the same rules as `SchemaModel`, and every member type
-    must be a `SchemaModel`. The generated code wraps any member type that is generated
+    must be a `SchemaModel`. The generated code adapts any member type that is generated
     elsewhere or belongs to another union.
     """
 

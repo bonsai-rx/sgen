@@ -7,13 +7,15 @@ import shutil
 import subprocess
 import sys
 import types
+import warnings
 from importlib.metadata import version
 from pathlib import Path
+from typing import Any
 
 import pytest
 from models import derived
 
-from bonsai.sgen import cli, schema_types, write_schema
+from bonsai.sgen import SgenWarning, cli, schema_types, write_schema
 
 requires_dotnet = pytest.mark.skipif(
     shutil.which("dotnet") is None, reason="The .NET SDK is not installed."
@@ -160,11 +162,20 @@ def test_export_package_without_schema_types_raises(
     assert "Package empty_home defines no schema types" in capsys.readouterr().err
 
 
-def test_export_warning_shown_as_message(tmp_path: Path, capsys: pytest.CaptureFixture[str]):
+def test_export_warning_shown_as_message(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
     """A warning is shown as a message of the command, without the source that raised it."""
+    export = cli.export_schema
+
+    def export_with_warning(*args: Any, **kwargs: Any) -> Any:
+        warnings.warn("Household.animal needs attention", SgenWarning, stacklevel=2)
+        return export(*args, **kwargs)
+
+    monkeypatch.setattr(cli, "export_schema", export_with_warning)
     assert cli.main(["export", "models.owners", "-o", str(tmp_path)]) == 0
     message = capsys.readouterr().err
-    assert "bonsai-sgen: warning: Household.animal refers to union" in message
+    assert "bonsai-sgen: warning: Household.animal needs attention" in message
     assert ".py:" not in message
 
 

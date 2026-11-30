@@ -68,8 +68,7 @@ namespace Bonsai.Sgen.Tests
         public async Task GenerateToStringOverride_FormatMultipleProperties()
         {
             var schema = await CreateTestSchema();
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             CompilerTestHelper.CompileFromSource(code);
         }
     }

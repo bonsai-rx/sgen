@@ -10,20 +10,11 @@ namespace Bonsai.Sgen.Tests
     [TestClass]
     public class DiscriminatorGenerationTests
     {
-        static void AssertDiscriminatorAttribute(string code, SerializerLibraries serializerLibraries, string discriminatorName)
+        static void AssertDiscriminatorAttribute(string code, string discriminatorName)
         {
-            if (serializerLibraries.HasFlag(SerializerLibraries.NewtonsoftJson))
-            {
-                Assert.IsTrue(
-                    code.Contains($"[Newtonsoft.Json.JsonConverter(typeof(JsonInheritanceConverter), \"{discriminatorName}\")]"),
-                    message: "Missing JSON discriminator attribute.");
-            }
-            if (serializerLibraries.HasFlag(SerializerLibraries.YamlDotNet))
-            {
-                Assert.IsTrue(
-                    code.Contains($"[YamlDiscriminator(\"{discriminatorName}\")]"),
-                    message: "Missing YAML discriminator attribute.");
-            }
+            Assert.IsTrue(
+                code.Contains($"[Bonsai.Sgen.Runtime.DiscriminatedUnionAttribute(\"{discriminatorName}\")]"),
+                message: "Missing discriminator attribute.");
         }
 
         [TestMethod]
@@ -96,10 +87,9 @@ namespace Bonsai.Sgen.Tests
     }
   }
 ");
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"DogType\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "discriminator");
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"DogType\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "discriminator");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -120,13 +110,12 @@ namespace Bonsai.Sgen.Tests
                 Item = oneOfSchema
             });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types do not inherit from base type.");
             Assert.IsTrue(!code.Contains("public enum DogKind"), "Discriminator property is repeated in derived types.");
             Assert.IsTrue(code.Contains("List<Animal> Animals"), "Container array element type does not match base type.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"Dog\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "kind");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"Dog\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "kind");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -141,13 +130,12 @@ namespace Bonsai.Sgen.Tests
             var schema = SchemaTestHelper.CreateContainerSchema(derivedSchemas);
             schema.Properties.Add("Animal", discriminator);
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types do not inherit from base type.");
             Assert.IsTrue(!code.Contains("public enum DogKind"), "Discriminator property is repeated in derived types.");
             Assert.IsTrue(code.Contains("Animal Animal"), "Container element type does not match base type.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"Dog\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "kind");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"Dog\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "kind");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -162,13 +150,12 @@ namespace Bonsai.Sgen.Tests
             var schema = SchemaTestHelper.CreateContainerSchema(derivedSchemas.Prepend(new("Animal", discriminator)));
             schema.Properties.Add("Animal", new JsonSchemaProperty { Reference = discriminator });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types do not inherit from base type.");
             Assert.IsTrue(!code.Contains("public enum DogKind"), "Discriminator property is repeated in derived types.");
             Assert.IsTrue(code.Contains("Animal Animal"), "Container element type does not match base type.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"Dog\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "kind");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"Dog\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "kind");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -208,15 +195,14 @@ namespace Bonsai.Sgen.Tests
   ""type"": ""object""
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types do not inherit from base type.");
             Assert.IsTrue(code.Contains("public Animal Pet"), "First property does not reference base type.");
             Assert.IsTrue(code.Contains("public Animal Stray"), "Second property does not reference base type.");
             Assert.IsFalse(code.Contains("class Pet"), "Unexpected base type generated for first property.");
             Assert.IsFalse(code.Contains("class Stray"), "Unexpected base type generated for second property.");
             Assert.IsFalse(code.Contains("class MatchPet") || code.Contains("class MatchStray"), "Unexpected match operator generated for property.");
-            AssertDiscriminatorAttribute(code, serializerLibraries, "kind");
+            AssertDiscriminatorAttribute(code, "kind");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -225,8 +211,7 @@ namespace Bonsai.Sgen.Tests
             var derivedSchemas = SchemaTestHelper.CreateDerivedSchemas("kind", "Dog", "Cat");
             var discriminator = SchemaTestHelper.CreateDiscriminatorSchema("kind", derivedSchemas);
             var schema = SchemaTestHelper.CreateContainerSchema(derivedSchemas.Prepend(new("Animal", discriminator)));
-            var generator = TestHelper.CreateGenerator(schema);
-            return CompilerTestHelper.CompileToAssembly(generator.GenerateFile());
+            return CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema));
         }
 
         [TestMethod]
@@ -298,8 +283,7 @@ namespace Bonsai.Sgen.Tests
   ""type"": ""object""
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var assembly = CompilerTestHelper.CompileToAssembly(generator.GenerateFile());
+            var assembly = CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema, serializerLibraries));
             var containerType = SerializerTestHelper.GetGeneratedType(assembly, "Container");
             var container = await SerializerTestHelper.Deserialize(assembly, $"DeserializeFrom{format}", containerType, text);
             var member = await WorkflowTestHelper.Select(container, "Pet");
@@ -323,8 +307,7 @@ namespace Bonsai.Sgen.Tests
             schema.Properties.Add("pet", new JsonSchemaProperty { Reference = animal });
             schema.Properties.Add("puppy", new JsonSchemaProperty { Reference = puppy });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var assembly = CompilerTestHelper.CompileToAssembly(generator.GenerateFile());
+            var assembly = CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema, serializerLibraries));
             var containerType = SerializerTestHelper.GetGeneratedType(assembly, "Container");
             var container = await SerializerTestHelper.Deserialize(assembly, $"DeserializeFrom{format}", containerType, text);
             var member = await WorkflowTestHelper.Select(container, "Puppy");
@@ -349,8 +332,7 @@ namespace Bonsai.Sgen.Tests
                 members.Append(new("Animal", animal)).Append(new("Puppy", puppy)));
             schema.Properties.Add("pet", new JsonSchemaProperty { Reference = animal });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var assembly = CompilerTestHelper.CompileToAssembly(generator.GenerateFile());
+            var assembly = CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema, serializerLibraries));
             var containerType = SerializerTestHelper.GetGeneratedType(assembly, "Container");
             var container = await SerializerTestHelper.Deserialize(assembly, $"DeserializeFrom{format}", containerType, text);
             Assert.AreEqual("Puppy", (await WorkflowTestHelper.Select(container, "Pet")).GetType().Name, "Tagged subclass must deserialize as its own type.");
@@ -372,12 +354,11 @@ namespace Bonsai.Sgen.Tests
             var schema = SchemaTestHelper.CreateContainerSchema([new("Animal", animal), dog]);
             schema.Properties.Add("pet", new JsonSchemaProperty { Reference = animal });
 
-            var generator = TestHelper.CreateGenerator(schema);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema);
             Assert.IsTrue(code.Contains("abstract partial class Animal"), "Single member union must generate its base type.");
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Single member must inherit from union base type.");
             Assert.IsTrue(code.Contains("public Animal Pet"), "Property must be typed as the union.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"Dog\", typeof(Dog))]"), "Union must map the member tag.");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"Dog\", typeof(Dog))]"), "Union must map the member tag.");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -397,8 +378,7 @@ namespace Bonsai.Sgen.Tests
   ""type"": ""object""
 }
 ");
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var assembly = CompilerTestHelper.CompileToAssembly(generator.GenerateFile());
+            var assembly = CompilerTestHelper.CompileToAssembly(TestHelper.GenerateFile(schema, serializerLibraries));
             var containerType = SerializerTestHelper.GetGeneratedType(assembly, "Container");
             var container = await SerializerTestHelper.Deserialize(assembly, $"DeserializeFrom{format}", containerType, text);
             var member = await WorkflowTestHelper.Select(container, "Pet");
@@ -451,8 +431,7 @@ namespace Bonsai.Sgen.Tests
 }
 ");
                 var schema = await SchemaTestHelper.FromFileAsync(containerPath);
-                var generator = TestHelper.CreateGenerator(schema);
-                var code = generator.GenerateFile();
+                var code = TestHelper.GenerateFile(schema);
                 Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types do not inherit from base type.");
                 Assert.IsTrue(code.Contains("public Animal Pet"), "First property does not reference base type.");
                 Assert.IsTrue(code.Contains("public Animal Stray"), "Second property does not reference base type.");
@@ -480,13 +459,12 @@ namespace Bonsai.Sgen.Tests
                 Item = discriminator
             });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Dog : Anonymous"), "Derived types do not inherit from base type.");
             Assert.IsTrue(!code.Contains("public enum DogKind"), "Discriminator property is repeated in derived types.");
             Assert.IsTrue(code.Contains("List<Anonymous> Animal"), "Container element type does not match base type.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"Dog\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "kind");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"Dog\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "kind");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -505,13 +483,12 @@ namespace Bonsai.Sgen.Tests
                 Item = new() { Reference = discriminator }
             });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Dog : Animal"), "Derived types do not inherit from base type.");
             Assert.IsTrue(!code.Contains("public enum DogKind"), "Discriminator property is repeated in derived types.");
             Assert.IsTrue(code.Contains("List<Animal> Animals"), "Container element type does not match base type.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"Dog\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "kind");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"Dog\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "kind");
             CompilerTestHelper.CompileFromSource(code);
         }
 
@@ -544,13 +521,12 @@ namespace Bonsai.Sgen.Tests
                 Item = new() { Reference = discriminator }
             });
 
-            var generator = TestHelper.CreateGenerator(schema, serializerLibraries);
-            var code = generator.GenerateFile();
+            var code = TestHelper.GenerateFile(schema, serializerLibraries);
             Assert.IsTrue(code.Contains("class Cat : Animal"), "Derived types do not inherit from base type.");
             Assert.IsTrue(!code.Contains("public enum LongFurCatFur"), "Discriminator property is repeated in derived types.");
             Assert.IsTrue(code.Contains("List<Animal> Animals"), "Container element type does not match base type.");
-            Assert.IsTrue(code.Contains("[JsonInheritanceAttribute(\"dog\", typeof(Dog))]"));
-            AssertDiscriminatorAttribute(code, serializerLibraries, "type");
+            Assert.IsTrue(code.Contains("[Bonsai.Sgen.Runtime.UnionMemberAttribute(\"dog\", typeof(Dog))]"));
+            AssertDiscriminatorAttribute(code, "type");
             CompilerTestHelper.CompileFromSource(code);
         }
     }

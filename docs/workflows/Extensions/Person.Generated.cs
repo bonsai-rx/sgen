@@ -9,7 +9,8 @@ namespace Person
 {
     #pragma warning disable // Disable all warnings
 
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (Newtonsoft.Json v13.0.0.0)")]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (Newtonsoft.Json v13.0.0.0)")]
+    [System.Runtime.Serialization.DataContractAttribute()]
     [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Source)]
     [Bonsai.CombinatorAttribute(MethodName="Generate")]
     public partial class Person
@@ -35,7 +36,7 @@ namespace Person
             _dateOfBirth = other._dateOfBirth;
         }
     
-        [Newtonsoft.Json.JsonPropertyAttribute("age")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="age")]
         public int Age
         {
             get
@@ -48,7 +49,7 @@ namespace Person
             }
         }
     
-        [Newtonsoft.Json.JsonPropertyAttribute("firstName")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="firstName")]
         public string FirstName
         {
             get
@@ -61,7 +62,7 @@ namespace Person
             }
         }
     
-        [Newtonsoft.Json.JsonPropertyAttribute("lastName")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="lastName")]
         public string LastName
         {
             get
@@ -75,7 +76,7 @@ namespace Person
         }
     
         [System.Xml.Serialization.XmlIgnoreAttribute()]
-        [Newtonsoft.Json.JsonPropertyAttribute("dateOfBirth")]
+        [System.Runtime.Serialization.DataMemberAttribute(Name="dateOfBirth")]
         public System.DateTimeOffset DateOfBirth
         {
             get
@@ -88,7 +89,6 @@ namespace Person
             }
         }
     
-        [Newtonsoft.Json.JsonIgnoreAttribute()]
         [System.ComponentModel.BrowsableAttribute(false)]
         [System.ComponentModel.EditorBrowsableAttribute(System.ComponentModel.EditorBrowsableState.Never)]
         [System.Xml.Serialization.XmlElementAttribute("DateOfBirth")]
@@ -139,23 +139,12 @@ namespace Person
 
 
     /// <summary>
-    /// Serializes a sequence of data model objects into JSON strings.
+    /// Represents an operator that serializes a sequence of data model objects into JSON strings.
     /// </summary>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (Newtonsoft.Json v13.0.0.0)")]
-    [System.ComponentModel.DescriptionAttribute("Serializes a sequence of data model objects into JSON strings.")]
-    [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Transform)]
-    [Bonsai.CombinatorAttribute()]
-    public partial class SerializeToJson
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (Newtonsoft.Json v13.0.0.0)")]
+    public partial class SerializeToJson : Bonsai.Sgen.Runtime.Json.JsonSerializerBase
     {
     
-        public Newtonsoft.Json.Formatting Formatting { get; set; }
-
-        private System.IObservable<string> Process<T>(System.IObservable<T> source)
-        {
-            var formatting = Formatting;
-            return System.Reactive.Linq.Observable.Select(source, value => Newtonsoft.Json.JsonConvert.SerializeObject(value, formatting));
-        }
-
         public System.IObservable<string> Process(System.IObservable<Person> source)
         {
             return Process<Person>(source);
@@ -164,37 +153,16 @@ namespace Person
 
 
     /// <summary>
-    /// Deserializes a sequence of JSON strings into data model objects.
+    /// Represents an operator that deserializes a sequence of JSON strings into data model objects.
     /// </summary>
-    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.11.0.0 (Newtonsoft.Json v13.0.0.0)")]
-    [System.ComponentModel.DescriptionAttribute("Deserializes a sequence of JSON strings into data model objects.")]
-    [System.ComponentModel.DefaultPropertyAttribute("Type")]
-    [Bonsai.WorkflowElementCategoryAttribute(Bonsai.ElementCategory.Transform)]
+    [System.CodeDom.Compiler.GeneratedCodeAttribute("Bonsai.Sgen", "0.12.0.0 (Newtonsoft.Json v13.0.0.0)")]
     [System.Xml.Serialization.XmlIncludeAttribute(typeof(Bonsai.Expressions.TypeMapping<Person>))]
-    public partial class DeserializeFromJson : Bonsai.Expressions.SingleArgumentExpressionBuilder
+    public partial class DeserializeFromJson : Bonsai.Sgen.Runtime.Json.JsonDeserializerBase
     {
     
         public DeserializeFromJson()
         {
             Type = new Bonsai.Expressions.TypeMapping<Person>();
-        }
-
-        public Bonsai.Expressions.TypeMapping Type { get; set; }
-
-        public override System.Linq.Expressions.Expression Build(System.Collections.Generic.IEnumerable<System.Linq.Expressions.Expression> arguments)
-        {
-            var typeMapping = (Bonsai.Expressions.TypeMapping)Type;
-            var returnType = typeMapping.GetType().GetGenericArguments()[0];
-            return System.Linq.Expressions.Expression.Call(
-                typeof(DeserializeFromJson),
-                "Process",
-                new System.Type[] { returnType },
-                System.Linq.Enumerable.Single(arguments));
-        }
-
-        private static System.IObservable<T> Process<T>(System.IObservable<string> source)
-        {
-            return System.Reactive.Linq.Observable.Select(source, value => Newtonsoft.Json.JsonConvert.DeserializeObject<T>(value));
         }
     }
 }

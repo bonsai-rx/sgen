@@ -4,21 +4,17 @@ namespace Bonsai.Sgen.Tests
 {
     static class TestHelper
     {
-        public static CSharpCodeDomGenerator CreateGenerator(
-            JsonSchema schema,
-            SerializerLibraries serializerLibraries = SerializerLibraries.YamlDotNet | SerializerLibraries.NewtonsoftJson,
-            string schemaNamespace = nameof(TestHelper))
+        public static string GenerateFile(JsonSchema schema, string codeNamespace = nameof(TestHelper))
         {
-            var settings = new CSharpCodeDomGeneratorSettings
-            {
-                Namespace = schemaNamespace,
-                SerializerLibraries = serializerLibraries
-            };
-            schema = schema.WithCompatibleDefinitions(settings.TypeNameGenerator)
-                           .WithResolvedAnyOfNullableProperty()
-                           .WithResolvedDiscriminatorInheritance(settings);
+            return CSharpCodeGenerator.GenerateFile(
+                schema,
+                codeNamespace,
+                SerializerLibraries.NewtonsoftJson | SerializerLibraries.YamlDotNet);
+        }
 
-            return new CSharpCodeDomGenerator(schema, settings);
+        public static string GenerateFile(JsonSchema schema, SerializerLibraries serializerLibraries)
+        {
+            return CSharpCodeGenerator.GenerateFile(schema, nameof(TestHelper), serializerLibraries);
         }
     }
 }

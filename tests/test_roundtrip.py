@@ -1,7 +1,6 @@
 """Tests that data written by pydantic round-trips through generated C# types."""
 
 import json
-import warnings
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -12,7 +11,7 @@ from jsonschema import Draft202012Validator
 from models import base, derived, local, owners, plain
 from pydantic import BaseModel
 
-from bonsai.sgen import TYPENAME_KEY, SgenWarning, export_schema, get_typename
+from bonsai.sgen import TYPENAME_KEY, export_schema, get_typename
 
 CAT = derived.Cat(name="Tom", lives=3)
 DOG = base.Dog(name="Rex", can_bark=False)
@@ -90,19 +89,7 @@ CASES: dict[str, BaseModel] = {
 }
 """Values covering each schema pattern, one pattern per value so failures stay separate."""
 
-YAML_ENUM_FAILURE = "YAML writes enum member names on .NET Framework, #115"
-"""Reason for the failure of enumerations in YAML on .NET Framework."""
-
-YAML_UNION_FAILURE = "YAML cannot read or write a union defined in another package"
-"""Reason for the failure of a union referred to from another namespace in YAML."""
-
 ROUNDTRIP_KNOWN_FAILURES: dict[tuple[str, str | None, str | None, str | None], str] = {
-    ("integer-enum", "Yaml", "net472", "test_roundtrip_preserves_value"): YAML_ENUM_FAILURE,
-    ("null-enum", "Yaml", "net472", "test_roundtrip_preserves_value"): YAML_ENUM_FAILURE,
-    ("string-enum", "Yaml", "net472", None): YAML_ENUM_FAILURE,
-    ("local-integer-enum", "Yaml", "net472", "test_roundtrip_preserves_value"): YAML_ENUM_FAILURE,
-    ("local-string-enum", "Yaml", "net472", None): YAML_ENUM_FAILURE,
-    ("union-from-other-namespace", "Yaml", None, None): YAML_UNION_FAILURE,
     ("member-subclass-assigned-tag", None, None, "test_roundtrip_adds_no_members"): (
         "generated code writes the union tag on a property typed as a subclass of a member"
     ),
@@ -235,9 +222,7 @@ def test_roundtrip_reads_dotnet_durations(runner: Runner, framework: str, serial
 
 
 def _schema(model: type[BaseModel]) -> dict[str, Any]:
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", SgenWarning)
-        schema = export_schema(model, allow_local_types=True)
+    schema = export_schema(model, allow_local_types=True)
     typename = get_typename(model)
     key = next(k for k, v in schema["$defs"].items() if v.get(TYPENAME_KEY) == typename)
     return {"$schema": Draft202012Validator.META_SCHEMA["$id"], **schema, "$ref": f"#/$defs/{key}"}
